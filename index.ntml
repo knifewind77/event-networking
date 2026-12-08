@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CONNECT 2026 - Event Check-in & Networking</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts (Pretendard & Montserrat) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', 'sans-serif'],
+            display: ['Montserrat', 'Pretendard', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#0d9488',
+              600: '#0f766e',
+              900: '#134e4a',
+              dark: '#0f172a',
+              accent: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      word-break: keep-all;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-800 font-sans min-h-screen flex justify-center selection:bg-teal-500 selection:text-white">
+
+  <!-- Mobile Container (Max-width 440px 모바일 목업 형태) -->
+  <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-2xl relative flex flex-col pb-12">
+    
+    <!-- Top Global App Bar -->
+    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md px-5 py-4 flex items-center justify-between border-b border-slate-800 text-white">
+      <div class="flex items-center space-x-2">
+        <div class="w-7 h-7 rounded-lg bg-teal-500 flex items-center justify-center font-bold text-slate-950 font-display text-sm">C</div>
+        <span class="font-display font-bold text-lg tracking-wider">CONNECT '26</span>
+      </div>
+      <div id="connectionStatus" class="flex items-center space-x-1.5 text-xs text-teal-400 bg-teal-950/60 px-2.5 py-1 rounded-full border border-teal-800">
+        <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+        <span>Live Networking</span>
+      </div>
+    </header>
+
+    <!-- MAIN APP CONTENT AREA -->
+    <main class="flex-1 p-5">
+      
+      <!-- ========================================== -->
+      <!-- VIEW 1: WELCOME & GIVEAWAY HERO (랜딩)     -->
+      <!-- ========================================== -->
+      <section id="viewWelcome" class="space-y-6 pt-4 animate-fade">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white p-6 shadow-xl border border-teal-900/50">
+          <div class="absolute -right-8 -bottom-8 w-36 h-36 bg-teal-500/10 rounded-full blur-2xl"></div>
+          <span class="inline-block px-3 py-1 bg-amber-400/20 text-amber-300 font-semibold rounded-full text-xs tracking-wide uppercase mb-3 border border-amber-400/30">
+            Special Giveaway 🎁
+          </span>
+          <h1 class="text-2xl font-bold leading-tight font-display mb-2">
+            현장 체크인하고<br/>한정판 굿즈를 받으세요!
+          </h1>
+          <p class="text-slate-300 text-sm leading-relaxed mb-4">
+            간단한 프로필과 셀피를 등록하면 데스크에서 웰컴 기프트 패키지를 즉시 수령하실 수 있습니다.
+          </p>
+          <div class="flex items-center space-x-3 text-xs text-teal-300 bg-white/5 p-3 rounded-xl border border-white/10">
+            <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
+            <span>등록 즉시 다른 참가자들과 실시간 네트워킹 지원</span>
+          </div>
+        </div>
+
+        <button onclick="navigateView('viewRegister')" class="w-full bg-teal-600 hover:bg-teal-500 active:scale-[0.98] transition-all text-white font-semibold py-4 rounded-2xl shadow-lg shadow-teal-700/20 flex items-center justify-center space-x-2 text-base">
+          <span>체크인 & 프로필 등록 시작</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+
+        <div class="text-center text-xs text-slate-600">
+          이미 등록을 완료하셨나요? 
+          <button onclick="navigateView('viewDirectory')" class="text-teal-700 font-semibold underline underline-offset-4 ml-1">네트워킹 월 바로가기</button>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 2: FORM & SELFIE REGISTRATION (입력)  -->
+      <!-- ========================================== -->
+      <section id="viewRegister" class="hidden space-y-6 pt-2">
+        <div class="flex items-center space-x-2">
+          <button onclick="navigateView('viewWelcome')" class="p-2 -ml-2 rounded-xl text-slate-500 hover:bg-slate-200">
+            <i data-lucide="chevron-left" class="w-6 h-6"></i>
+          </button>
+          <h2 class="text-xl font-bold text-slate-900">프로필 등록 & 체크인</h2>
+        </div>
+
+        <form id="checkinForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+          <!-- 1. Selfie Image Capture -->
+          <div class="space-y-2">
+            <label class="block text-sm font-semibold text-slate-700">
+              참가자 셀피 (Selfie) <span class="text-teal-600">*</span>
+            </label>
+            <p class="text-xs text-slate-600">네트워킹 명단에 표시될 본인 얼굴 사진을 촬영하거나 올려주세요.</p>
+            
+            <div class="flex justify-center my-3">
+              <div class="relative group">
+                <div id="selfiePreviewContainer" class="w-32 h-32 rounded-full border-4 border-dashed border-slate-300 bg-slate-100 flex flex-col items-center justify-center overflow-hidden shadow-inner cursor-pointer hover:border-teal-500 transition-colors">
+                  <img id="selfieImg" class="w-full h-full object-cover hidden" alt="Selfie preview" />
+                  <div id="selfiePlaceholder" class="flex flex-col items-center text-slate-600">
+                    <i data-lucide="camera" class="w-8 h-8 mb-1"></i>
+                    <span class="text-[11px] font-medium">사진 촬영 / 선택</span>
+                  </div>
+                </div>
+                <!-- Hidden Real File Input (Mobile Front Camera Trigger) -->
+                <input 
+                  type="file" 
+                  id="selfieInput" 
+                  accept="image/*" 
+                  capture="user" 
+                  class="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
+                  onchange="handleSelfieSelect(event)"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Text Inputs -->
+          <div class="space-y-4">
+            <div>
+              <label for="userName" class="block text-xs font-semibold text-slate-600 mb-1">성명 *</label>
+              <input type="text" id="userName" required placeholder="예: 김현우" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm bg-white shadow-sm" />
+            </div>
+
+            <div>
+              <label for="userCompany" class="block text-xs font-semibold text-slate-600 mb-1">소속 / 회사 및 부서 *</label>
+              <input type="text" id="userCompany" required placeholder="예: 한국앤컴퍼니 디자인팀" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm bg-white shadow-sm" />
+            </div>
+
+            <div>
+              <label for="userEmail" class="block text-xs font-semibold text-slate-600 mb-1">이메일 주소 *</label>
+              <input type="email" id="userEmail" required placeholder="example@domain.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500 text-sm bg-white shadow-sm" />
+              <span class="text-[11px] text-slate-600 mt-1 block">※ 이메일은 공개되지 않으며 확인용으로만 수집됩니다.</span>
+            </div>
+          </div>
+
+          <!-- 3. Terms & Privacy Consents -->
+          <div class="bg-slate-100/90 rounded-2xl p-4 space-y-3 border border-slate-200 text-xs">
+            <span class="font-bold text-slate-700 block">개인정보 수집 및 활용 동의</span>
+            
+            <label class="flex items-start space-x-2.5 cursor-pointer">
+              <input type="checkbox" id="consentPrivacy" required class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4" />
+              <span class="text-slate-600 leading-tight">
+                <strong class="text-teal-700">[필수]</strong> 개인정보 수집 및 이용 동의 (이름, 소속, 이메일, 사진 - 행사 관리 목적, 1개월 후 파기)
+              </span>
+            </label>
+
+            <label class="flex items-start space-x-2.5 cursor-pointer">
+              <input type="checkbox" id="consentNetworking" required class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4" />
+              <span class="text-slate-600 leading-tight">
+                <strong class="text-teal-700">[필수]</strong> 현장 네트워킹 명단 프로필(이름, 소속, 사진) 공개 동의
+              </span>
+            </label>
+
+            <label class="flex items-start space-x-2.5 cursor-pointer">
+              <input type="checkbox" id="consentMarketing" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4" />
+              <span class="text-slate-500 leading-tight">
+                [선택] 후속 컨퍼런스 안내 및 뉴스레터 수신 동의
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" id="submitBtn" class="w-full bg-teal-600 hover:bg-teal-500 active:scale-[0.98] transition-all text-white font-semibold py-4 rounded-2xl shadow-lg shadow-teal-700/20 flex items-center justify-center space-x-2">
+            <span>등록 완료 및 기브어웨이 발급</span>
+            <i data-lucide="check" class="w-5 h-5"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 3: GIVEAWAY CLAIM VOUCHER (교환권)   -->
+      <!-- ========================================== -->
+      <section id="viewGiveaway" class="hidden space-y-6 pt-2">
+        <div class="text-center space-y-1">
+          <div class="inline-flex p-3 bg-emerald-100 text-emerald-600 rounded-full mb-1">
+            <i data-lucide="check-circle" class="w-8 h-8"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-slate-900 font-display">체크인 완료!</h2>
+          <p class="text-xs text-slate-600">아래 모바일 교환권을 현장 데스크 스태프에게 제시해 주세요.</p>
+        </div>
+
+        <!-- Digital Ticket Card -->
+        <div class="relative bg-white rounded-3xl p-6 shadow-xl border border-slate-200 overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-teal-500 via-amber-400 to-teal-500"></div>
+          
+          <div class="flex items-center space-x-4 pb-4 border-b border-dashed border-slate-200">
+            <img id="voucherSelfie" src="" class="w-16 h-16 rounded-full object-cover border-2 border-teal-500 shadow-sm" alt="My Selfie" />
+            <div>
+              <span class="text-xs uppercase font-semibold tracking-wider text-slate-600">Attendee</span>
+              <h3 id="voucherName" class="text-lg font-bold text-slate-900 leading-tight">-</h3>
+              <p id="voucherCompany" class="text-xs text-slate-500">-</p>
+            </div>
+          </div>
+
+          <div class="py-5 text-center space-y-2">
+            <span class="text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
+              GIVEAWAY PASS #<span id="voucherCode">8294</span>
+            </span>
+            <div class="text-xl font-mono font-extrabold tracking-widest text-slate-800 pt-2">
+              SPECIAL GIFT BOX
+            </div>
+            <p class="text-[11px] text-slate-600">1회 수령 가능 • 스태프 확인 전 화면을 유지해 주세요</p>
+          </div>
+
+          <button onclick="claimGiveaway()" id="claimBtn" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 rounded-xl text-xs flex items-center justify-center space-x-2">
+            <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
+            <span>[스태프 전용] 수령 완료 처리</span>
+          </button>
+        </div>
+
+        <button onclick="navigateView('viewDirectory')" class="w-full bg-teal-600 hover:bg-teal-500 active:scale-[0.98] transition-all text-white font-semibold py-4 rounded-2xl shadow-lg shadow-teal-700/20 flex items-center justify-center space-x-2">
+          <span>참석자 실시간 네트워킹 둘러보기</span>
+          <i data-lucide="arrow-right" class="w-5 h-5"></i>
+        </button>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- VIEW 4: LIVE NETWORKING DIRECTORY (월)      -->
+      <!-- ========================================== -->
+      <section id="viewDirectory" class="hidden space-y-5 pt-2">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">참석자 네트워킹 월</h2>
+            <p class="text-xs text-slate-600">오늘 함께하는 동료들의 프로필입니다.</p>
+          </div>
+          <button onclick="navigateView('viewGiveaway')" class="text-xs font-medium text-teal-700 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200">
+            내 교환권 보기
+          </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-600 absolute left-3.5 top-3.5"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            oninput="filterDirectory()" 
+            placeholder="이름 또는 소속으로 검색..." 
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 shadow-sm"
+          />
+        </div>
+
+        <!-- Attendees Grid (2 Columns) -->
+        <div id="attendeeGrid" class="grid grid-cols-2 gap-3.5 pt-1">
+          <!-- Dynamic Cards will be rendered here -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Global Bottom Nav -->
+    <nav class="fixed bottom-0 max-w-md w-full bg-white/90 backdrop-blur-md border-t border-slate-200 px-6 py-2.5 flex justify-around items-center z-40 text-slate-600">
+      <button onclick="navigateView('viewWelcome')" class="flex flex-col items-center space-y-1 hover:text-teal-600">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">홈</span>
+      </button>
+      <button onclick="navigateView('viewRegister')" class="flex flex-col items-center space-y-1 hover:text-teal-600">
+        <i data-lucide="user-plus" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">등록</span>
+      </button>
+      <button onclick="navigateView('viewDirectory')" class="flex flex-col items-center space-y-1 hover:text-teal-600">
+        <i data-lucide="users" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">네트워킹</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- APPLICATION LOGIC & MOCK DATA -->
+  <script>
+    // Initial Mock Attendees for Instant Networking Experience
+    let attendees = [
+      {
+        id: '1',
+        name: '정지훈',
+        company: 'Model Solution CMF Lab',
+        selfieUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+        joinedAt: '방금 전'
+      },
+      {
+        id: '2',
+        name: '박서연',
+        company: '한국앤컴퍼니 미래기술실',
+        selfieUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80',
+        joinedAt: '5분 전'
+      },
+      {
+        id: '3',
+        name: '이민수',
+        company: 'Product Innovation Team',
+        selfieUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+        joinedAt: '12분 전'
+      },
+      {
+        id: '4',
+        name: '최유나',
+        company: '스튜디오 M3D4 디자이너',
+        selfieUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=400&q=80',
+        joinedAt: '18분 전'
+      }
+    ];
+
+    let currentSelfieBase64 = null;
+    let currentUserProfile = null;
+
+    // View Switching Controller
+    function navigateView(viewId) {
+      ['viewWelcome', 'viewRegister', 'viewGiveaway', 'viewDirectory'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(viewId);
+      if (target) {
+        target.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      if (viewId === 'viewDirectory') {
+        renderDirectory(attendees);
+      }
+      lucide.createIcons();
+    }
+
+    // Handle Selfie Selection & Preview
+    function handleSelfieSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        currentSelfieBase64 = e.target.result;
+        const img = document.getElementById('selfieImg');
+        const placeholder = document.getElementById('selfiePlaceholder');
+        
+        img.src = currentSelfieBase64;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Handle Check-in Form Submit
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('userName').value.trim();
+      const company = document.getElementById('userCompany').value.trim();
+      const email = document.getElementById('userEmail').value.trim();
+
+      if (!currentSelfieBase64) {
+        alert('네트워킹을 위한 셀피 사진을 업로드해 주세요!');
+        return;
+      }
+
+      currentUserProfile = {
+        id: Date.now().toString(),
+        name: name,
+        company: company,
+        email: email,
+        selfieUrl: currentSelfieBase64,
+        joinedAt: '방금 전'
+      };
+
+      // Add to front of attendees array (Simulating Cloud Realtime Push)
+      attendees.unshift(currentUserProfile);
+
+      // Populate Voucher View
+      document.getElementById('voucherName').innerText = name;
+      document.getElementById('voucherCompany').innerText = company;
+      document.getElementById('voucherSelfie').src = currentSelfieBase64;
+      document.getElementById('voucherCode').innerText = Math.floor(1000 + Math.random() * 9000);
+
+      // Switch to Giveaway view
+      navigateView('viewGiveaway');
+    }
+
+    // Staff Giveaway Claim Simulation
+    function claimGiveaway() {
+      const btn = document.getElementById('claimBtn');
+      btn.classList.remove('bg-slate-900', 'hover:bg-slate-800');
+      btn.classList.add('bg-emerald-600', 'cursor-default');
+      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>수령 완료되었습니다</span>`;
+      lucide.createIcons();
+      alert('기브어웨이 수령 확인이 완료되었습니다!');
+    }
+
+    // Render Attendees Grid
+    function renderDirectory(list) {
+      const grid = document.getElementById('attendeeGrid');
+      grid.innerHTML = '';
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-2 text-center py-10 text-slate-600 text-xs">
+            검색 결과가 없습니다.
+          </div>
+        `;
+        return;
+      }
+
+      list.forEach(person => {
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-3 shadow-sm border border-slate-200/80 flex flex-col items-center text-center relative overflow-hidden transition-all hover:shadow-md';
+        card.innerHTML = `
+          <div class="relative w-20 h-20 mb-2.5">
+            <img src="${person.selfieUrl}" class="w-full h-full object-cover rounded-full border-2 border-teal-500 shadow-sm" alt="${person.name}" />
+            <span class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full"></span>
+          </div>
+          <h4 class="font-bold text-slate-800 text-sm leading-tight">${person.name}</h4>
+          <p class="text-[11px] text-slate-500 line-clamp-1 mt-0.5">${person.company}</p>
+          <div class="mt-2.5 pt-2 border-t border-slate-100 w-full flex items-center justify-between text-[10px] text-slate-600">
+            <span>${person.joinedAt}</span>
+            <button onclick="showConnectAlert('${person.name}')" class="text-teal-600 font-semibold hover:text-teal-700">
+              인사하기
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    // Search / Filter
+    function filterDirectory() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = attendees.filter(p => 
+        p.name.toLowerCase().includes(query) || 
+        p.company.toLowerCase().includes(query)
+      );
+      renderDirectory(filtered);
+    }
+
+    function showConnectAlert(name) {
+      alert(`${name}님에게 명함 교환 또는 네트워킹 알림을 보냈습니다!`);
+    }
+
+    // Initialize Lucide Icons on load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
